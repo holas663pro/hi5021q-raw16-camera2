@@ -1,66 +1,71 @@
-# RAW de verdad en el HI5021Q
+# ¡RAW en el Tecno Spark 10! Metiéndole mano al HI5021Q
 
-## Camera2 RAW16 en el Tecno Spark 10 KI5q
+## Cómo conseguimos RAW16 en el Camera2 del KI5q
 
-Investigacion experimental para exponer y probar captura RAW16 en la camara
-principal HI5021Q del Tecno Spark 10 KI5q. El trabajo combino inspeccion de
-metadatos Camera2, analisis de bibliotecas MediaTek, un overlay systemless de
-Magisk y pruebas reales en el telefono.
+El teléfono sacaba fotos normales, pero Camera2 ni se enteraba de que podía
+haber RAW. Así que me puse a revisar las librerías de MediaTek, seguir los
+metadatos y probar. No hubo botón secreto ni propiedad mágica: hubo desensamble,
+logs, un par de intentos fallidos y bastante curiosidad. 😅
 
-> **Resultado reportado:** Fabian logro obtener RAW tras ajustar el stream a
-> 4096x3072, el tamano que informa el sensor. Este resultado corresponde a su
-> dispositivo y software; no implica compatibilidad universal.
+**Spoiler: en este Tecno Spark 10 KI5q sí conseguí RAW.** La pista clave fue
+dejar de anunciar un stream de 2560x1920 y usar los 4096x3072 que reporta el
+sensor.
 
-## El dispositivo probado
+> Ojo: esto se comprobó en un solo modelo y una configuración concreta. No
+> significa que ya funcione en todos los teléfonos Tecno; depende del sensor,
+> el HAL y el firmware.
+
+## El equipo de esta aventura
 
 | Componente | Dato |
 | --- | --- |
-| Telefono | Tecno Spark 10 KI5q |
+| Teléfono | Tecno Spark 10 KI5q |
 | SoC | MediaTek Helio G37 / MT6765 |
 | Sensor principal | HI5021Q_MIPI_RAW |
-| Matriz activa y de pixeles | 4096x3072 |
+| Matriz activa y de píxeles | 4096x3072 |
 | Filtro de color | GRBG |
 | White level | 1023 |
 | Software probado | crDroid 10.13 GSI, Magisk |
 
-## Que encontramos
+## La historia, en corto
 
-- Camera2 inicialmente no anunciaba la capacidad RAW para la camara trasera.
-- El pipeline MediaTek incluia componentes para RAW16, pero anunciar la
-  capacidad no bastaba para completar una captura.
-- La primera configuracion experimental publico RAW16 a 2560x1920. El HAL
-  acepto configurar el stream, pero la captura produjo timeouts del ISP.
-- `dumpsys media.camera` reporto que el sensor tiene una matriz de 4096x3072.
-  La tabla RAW16 se ajusto a ese tamano en las configuraciones de stream,
-  duraciones minimas y duraciones de espera.
-- Fabian informo que despues de ese ajuste logro RAW.
+1. Camera2 no anunciaba RAW para la cámara trasera, aunque el pipeline MediaTek
+   ya traía piezas relacionadas con RAW16.
+2. Me puse a analizar y desensamblar `libmtkcam_metastore.so` para ver cómo se
+   armaban los metadatos de la HI5021Q.
+3. La primera prueba anunció RAW16 a 2560x1920. El HAL aceptó el stream, pero
+   al intentar capturar aparecieron timeouts del ISP. O sea: anunciarlo no era
+   suficiente.
+4. `dumpsys media.camera` reportó que la matriz del sensor es 4096x3072.
+   Ajusté a ese tamaño las entradas RAW16 de configuración de stream, duración
+   mínima y duración de espera.
+5. Con ese ajuste, por fin conseguí RAW. ¡Esa era la pieza que faltaba!
 
-La explicacion tecnica y los limites estan en
+La parte técnica, por si quieres bajar a los detalles, está en
 [`docs/HALLAZGO.md`](docs/HALLAZGO.md).
 
-## Contenido
+## Qué hay en este repo
 
-- [`docs/HALLAZGO.md`](docs/HALLAZGO.md): observaciones, cambios y resultado.
-- [`docs/REPRODUCCION.md`](docs/REPRODUCCION.md): alcance y comprobaciones para
-  repetir la investigacion de forma segura.
-- [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md): por que este repositorio no
-  contiene el modulo ni la biblioteca vendor.
+- [`docs/HALLAZGO.md`](docs/HALLAZGO.md): qué encontré y qué cambió.
+- [`docs/REPRODUCCION.md`](docs/REPRODUCCION.md): cómo revisar el resultado y
+  hacer pruebas con cuidado.
+- [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md): por qué no subo el binario
+  propietario.
 
-## Importante
+## Antes de emocionarse y flashear cosas
 
-Este repositorio es una **documentacion del caso**, no un paquete flasheable.
-No incluye el ZIP de Magisk, el ELF parcheado, bibliotecas originales, dumps
-completos ni logs privados. `libmtkcam_metastore.so` es software propietario
-de la plataforma; cada persona debe obtener los archivos de su propio
-dispositivo y respetar sus licencias.
+Este repo cuenta la historia; **no es un ZIP para instalar**. No subo el módulo
+Magisk ni el ELF parcheado porque contienen una biblioteca propietaria de
+Tecno/MediaTek. Cada quien debe sacar los archivos de su propio teléfono y
+respetar las licencias que correspondan.
 
-El cambio es experimental y especifico del binario/firmware analizado. Una
-biblioteca distinta, otro sensor o una version diferente de ROM pueden
-comportarse de otra manera. Mantener disponible el metodo de desactivar el
-modulo y volver al estado anterior antes de probar modificaciones.
+El parche fue hecho para el binario y el firmware de este KI5q. Otro teléfono,
+otro sensor o una actualización pueden necesitar cambios distintos. Si pruebas
+algo parecido, guarda una copia original y ten a mano cómo desactivar el módulo
+si la cámara se pone de malas.
 
-## Creditos
+## Créditos
 
-- **Fabian:** dispositivo, investigacion y pruebas.
-- **Copilot y Gemini:** asistencia tecnica durante el analisis y la
-  documentacion.
+- **Fabian:** puso el teléfono, siguió la investigación y se encargó de las
+  pruebas reales.
+- **Copilot y Gemini:** echaron una mano con el análisis y la documentación.
