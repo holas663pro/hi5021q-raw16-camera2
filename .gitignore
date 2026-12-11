@@ -5,3 +5,5 @@
 *.raw
 vendor/
 logs/
+build/
+dist/

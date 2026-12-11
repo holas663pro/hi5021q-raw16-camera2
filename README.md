@@ -48,21 +48,24 @@ La parte técnica, por si quieres bajar a los detalles, está en
 
 - [`docs/HALLAZGO.md`](docs/HALLAZGO.md): qué encontré y qué cambió.
 - [`docs/REPRODUCCION.md`](docs/REPRODUCCION.md): cómo revisar el resultado y
-  hacer pruebas con cuidado.
+  generar tu ZIP local y hacer pruebas con cuidado.
 - [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md): por qué no subo el binario
   propietario.
+- [`tools/build_module.py`](tools/build_module.py): constructor local del
+  módulo, limitado al ELF exacto que se probó.
 
 ## Antes de emocionarse y flashear cosas
 
-Este repo cuenta la historia; **no es un ZIP para instalar**. No subo el módulo
-Magisk ni el ELF parcheado porque contienen una biblioteca propietaria de
-Tecno/MediaTek. Cada quien debe sacar los archivos de su propio teléfono y
-respetar las licencias que correspondan.
+Este repo cuenta la historia y trae un constructor, pero **no incluye un ZIP
+para instalar**. El script genera el módulo en tu PC a partir de tu copia local
+de `libmtkcam_metastore.so`; no subo el ELF ni el ZIP porque contienen una
+biblioteca propietaria de Tecno/MediaTek.
 
-El parche fue hecho para el binario y el firmware de este KI5q. Otro teléfono,
-otro sensor o una actualización pueden necesitar cambios distintos. Si pruebas
-algo parecido, guarda una copia original y ten a mano cómo desactivar el módulo
-si la cámara se pone de malas.
+El constructor solo acepta el hash exacto del binario probado en este KI5q.
+Otro teléfono, otro sensor o una actualización no pasan esa comprobación y
+pueden necesitar un análisis distinto. Si pruebas algo parecido, guarda una
+copia original y ten a mano cómo desactivar el módulo si la cámara se pone de
+malas.
 
 ## Créditos
 
